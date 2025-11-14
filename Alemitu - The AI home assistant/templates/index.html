@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>አለሚቱ የቤት አጋዥ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --secondary: #ff6584;
+            --accent: #00d4ff;
+            --dark: #121212;
+            --darker: #0a0a0a;
+            --light: #f0f0f0;
+            --card-bg: rgba(30, 30, 40, 0.7);
+            --glow: 0 0 15px rgba(108, 99, 255, 0.7);
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --user-color: #4CAF50;
+            /* Green for user */
+            --alemitu-color: #2196F3;
+            /* Blue for Alemitu */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--light);
+            height: 100vh;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(108, 99, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 101, 132, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(0, 212, 255, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            grid-template-rows: auto 1fr auto;
+            gap: 15px;
+            height: 100%;
+            max-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--alemitu-color);
+            box-shadow: 0 0 15px rgba(33, 150, 243, 0.7);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(to right, var(--alemitu-color), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(33, 150, 243, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 100px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            transition: var(--transition);
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--user-color), #66BB6A);
+            z-index: -1;
+            transition: var(--transition);
+        }
+
+        .btn.stop::before {
+            background: linear-gradient(45deg, var(--secondary), #ff3e6c);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .toggle-panel {
+            background: none;
+            border: none;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Notification modal */
+        .notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: black;
+            color: white;
+            padding: 20px 40px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            text-align: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .notification.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+
+        .device-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .control-btn {
+            padding: 12px 8px;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: rgba(40, 40, 60, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 80px;
+        }
+
+        .control-btn i {
+            font-size: 1px;
+            margin-bottom: 5px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            background: rgba(108, 99, 255, 0.2);
+        }
+
+        .control-btn.toggled {
+            background: rgba(40, 167, 69, 0.3);
+        }
+
+        .voice-panel {
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.5);
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .visualizer {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 40px;
+            margin: 10px 0;
+            gap: 5px;
+        }
+
+        .bar {
+            width: 8px;
+            height: 10px;
+            background: linear-gradient(to top, var(--alemitu-color), var(--accent));
+            border-radius: 4px 4px 0 0;
+            transition: height 0.1s ease-in-out;
+        }
+
+        .visualizer.active .bar {
+            background: linear-gradient(to top, var(--secondary), #ff8da1);
+        }
+
+        .conversation-panel {
+            grid-column: 2;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 350px);
+            overflow: hidden;
+        }
+
+        #conversation {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-top: 5px;
+            scrollbar-width: thin;
+            max-height: calc(100vh - 450px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #conversation::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #conversation::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #conversation::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+            position: relative;
+            animation: none !important;
+            /* Explicitly prevent blinking */
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: rgba(76, 175, 80, 0.2) !important;
+            border: 1px solid rgba(76, 175, 80, 0.4) !important;
+            border-bottom-right-radius: 4px;
+            color: #A5D6A7 !important;
+        }
+
+        .alemitu-message {
+            align-self: flex-start;
+            background: rgba(33, 150, 243, 0.2) !important;
+            border: 1px solid rgba(33, 150, 243, 0.4) !important;
+            border-bottom-left-radius: 4px;
+            color: #90CAF9 !important;
+        }
+
+        .message-sender {
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-bottom: 3px;
+            opacity: 0.8;
+        }
+
+        .user-message .message-sender {
+            color: #81C784 !important;
+        }
+
+        .alemitu-message .message-sender {
+            color: #64B5F6 !important;
+        }
+
+        .alerts-panel {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        #alerts {
+            height: 100px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(255, 101, 132, 0.1);
+            border-radius: 10px;
+            margin-top: 5px;
+            border: 1px solid rgba(255, 101, 132, 0.3);
+            scrollbar-width: thin;
+        }
+
+        #alerts::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #alerts::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #alerts::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 3px;
+        }
+
+        #alerts p {
+            margin-bottom: 6px;
+            padding: 6px 8px;
+            background: rgba(255, 101, 132, 0.2);
+            border-radius: 6px;
+            color: #ff8da1;
+            border-left: 2px solid var(--secondary);
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+        }
+
+        .status-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            background: rgba(30, 30, 40, 0.8);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        .collapsed .panel-content {
+            display: none;
+        }
+
+        .stop-container {
+            display: flex;
+            justify-content: center;
+            margin: 55px 0;
+        }
+
+        #stop-btn {
+            font-size: 1.5rem;
+            /* Bigger text */
+            padding: 15px 50px;
+            /* Bigger button */
+            border-radius: 50px;
+            background: linear-gradient(45deg, var(--secondary), #ff3e6c);
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 62, 108, 0.7);
+            transition: transform 0.2s ease;
+        }
+
+        #stop-btn:hover {
+            transform: scale(1.1);
+            /* Slight grow on hover */
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.6;
+            }
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 15s infinite linear;
+        }
+
+        .floating-element:nth-child(2n) {
+            background: var(--alemitu-color);
+            animation-duration: 20s;
+        }
+
+        .floating-element:nth-child(3n) {
+            background: var(--user-color);
+            animation-duration: 25s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(100vw, 100vh) rotate(360deg);
+            }
+        }
+
+        audio {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="floating-elements">
+        <div class="floating-element" style="top: 10%; left: 5%;"></div>
+        <div class="floating-element" style="top: 20%; left: 80%;"></div>
+        <div class="floating-element" style="top: 50%; left: 10%;"></div>
+        <div class="floating-element" style="top: 70%; left: 60%;"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='alemitu.png') }}" alt="Alemitu Logo" class="logo">
+                <h1>አለሚቱ የቤት አጋዥ</h1>
+            </div>
+        </header>
+
+        <div class="control-panel">
+            <div class="panel-title">
+                <span><i class="fas fa-sliders-h"></i> የመሣሪያ መቆጣጠሪያ</span>
+                <button class="toggle-panel"></button>
+            </div>
+            <div class="panel-content">
+                <div class="device-controls">
+                    <button class="control-btn" id="light-btn" data-command="light_on">
+                        <span>መብራት</span>
+                    </button>
+                    <button class="control-btn" id="motor-btn" data-command="motor_on">
+                        <span>ሶኬት</span>
+                    </button>
+                    <button class="control-btn" id="door-btn" data-command="door_open">
+                        <span>በር</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification container -->
+        <div id="notification" class="notification"></div>
+
+
+        <div class="control-panel voice-panel">
+            <div class="panel-title">
+                <span></i> የድምጽ ተመልካች</span>
+                <button class="toggle-panel"></button>
+            </div>
+            <div class="panel-content">
+                <div class="avatar-container">
+                    <img src="{{ url_for('static', filename='alex.png') }}" alt="Alemitu Avatar" class="avatar">
+                    <div class="mouth"></div>
+                </div>
+                <div class="visualizer">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <div class="stop-container">
+                    <button id="stop-btn" class="btn stop">
+                        አቁም
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-panel conversation-panel">
+            <div class="panel-title">
+                <span><i class="fas fa-comments"></i> ውይይት</span>
+                <button class="toggle-panel"></button>
+            </div>
+            <div class="panel-content">
+                <div id="conversation">
+                    <!-- Messages will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <div class="control-panel alerts-panel">
+            <div class="panel-title">
+                <span><i class="fas fa-exclamation-triangle"></i> ማስጠንቀቂያዎች</span>
+                <button class="toggle-panel"></button>
+            </div>
+            <div class="panel-content">
+                <div id="alerts"></div>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-indicator"></div>
+                <span>ስርአት በስራ ላይ</span>
+            </div>
+            <div class="status-item">
+                <i class="fas fa-wifi"></i>
+                <span>የተገናኘ</span>
+            </div>
+            <div class="status-item">
+                <i class="far fa-clock"></i>
+                <span id="current-time">00:00:00</span>
+            </div>
+        </div>
+    </div>
+
+    <audio id="speech-audio"></audio>
+
+    <script>
+        // DOM Elements
+        const lightBtn = document.getElementById('light-btn');
+        const motorBtn = document.getElementById('motor-btn');
+        const doorBtn = document.getElementById('door-btn');
+        const visualizer = document.querySelector('.visualizer');
+        const bars = document.querySelectorAll('.bar');
+        const audioElement = document.getElementById('speech-audio');
+        const mouth = document.querySelector('.mouth');
+        const stopBtn = document.getElementById('stop-btn');
+        const toggleButtons = document.querySelectorAll('.toggle-panel');
+        const currentTimeElement = document.getElementById('current-time');
+        const conversationElement = document.getElementById('conversation');
+
+        let pollingInterval = null;
+        let audioContext = null;
+        let analyser = null;
+        let dataArray = null;
+
+        // Toggle panel collapse/expand
+        toggleButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const panel = this.closest('.control-panel');
+                panel.classList.toggle('collapsed');
+                const icon = this.querySelector('i');
+                icon.classList.toggle('fa-chevron-down');
+                icon.classList.toggle('fa-chevron-up');
+            });
+        });
+
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            currentTimeElement.textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Web Audio API setup
+        function setupAudioAnalyzer() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+                const source = audioContext.createMediaElementSource(audioElement);
+                source.connect(analyser);
+                analyser.connect(audioContext.destination);
+            }
+        }
+
+        function updateVisualizer() {
+            if (!analyser) return;
+            analyser.getByteFrequencyData(dataArray);
+            let avg = 0;
+            bars.forEach((bar, index) => {
+                const value = dataArray[index * 2] || 0;
+                const height = (value / 255) * 30 + 5;
+                bar.style.height = `${height}px`;
+                avg += value;
+            });
+            avg /= bars.length;
+            const mouthHeight = (avg / 255) * 15 + 3;
+            mouth.style.height = `${mouthHeight}px`;
+            if (audioElement.paused) {
+                visualizer.classList.remove('active');
+                bars.forEach(bar => bar.style.height = '5px');
+                mouth.style.height = '3px';
+            } else {
+                visualizer.classList.add('active');
+                requestAnimationFrame(updateVisualizer);
+            }
+        }
+
+        // Auto-scroll conversation to bottom
+        function scrollToBottom() {
+            requestAnimationFrame(() => {
+                conversationElement.scrollTop = conversationElement.scrollHeight;
+            });
+        }
+
+        // Add message to conversation with appropriate styling
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+
+            if (sender === 'user') {
+                messageDiv.classList.add('user-message');
+                messageDiv.innerHTML = `<div class="message-sender">እርስዎ</div>${text}`;
+            } else {
+                messageDiv.classList.add('alemitu-message');
+                messageDiv.innerHTML = `<div class="message-sender">አለሚቱ</div>${text}`;
+            }
+
+            conversationElement.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        // Show custom notification in center
+        function showNotification(message, duration = 2000) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+
+
+        function toggleButton(button, commandOn, commandOff) {
+            const isOn = button.classList.contains('toggled');
+            const command = isOn ? commandOff : commandOn;
+            fetch(`/control/${command}`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        console.log(`Command ${command} executed`);
+                        button.classList.toggle('toggled');
+                        if (button.id === 'light-btn') {
+                            button.querySelector('span').textContent = isOn ? 'መብራት' : 'መብራት በራ';
+                        } else if (button.id === 'motor-btn') {
+                            button.querySelector('span').textContent = isOn ? 'ሶኬት' : 'ሶኬት በራ';
+                        } else if (button.id === 'door-btn') {
+                            button.querySelector('span').textContent = isOn ? 'በር' : 'በር ክፈት';
+                        }
+                    } else {
+                        console.error(`Command ${command} failed: ${data.message}`);
+                        alert(`ስህተት: ${data.message}`);
+                    }
+                })
+                .catch(err => {
+                    console.error(`Control error for ${command}:`, err);
+                    alert(`ስህተት በመላክ ላይ: ${command}`);
+                });
+        }
+
+        // Event listeners for control buttons
+        if (lightBtn) lightBtn.onclick = () => toggleButton(lightBtn, 'light_off', 'light_on');
+        if (motorBtn) motorBtn.onclick = () => toggleButton(motorBtn, 'motor_on', 'motor_off');
+        if (doorBtn) doorBtn.onclick = () => toggleButton(doorBtn, 'door_open', 'door_close');
+
+        // Stop button functionality
+        stopBtn.onclick = () => {
+            fetch('/stop', { method: 'GET' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'stopped') {
+                        if (pollingInterval) {
+                            clearInterval(pollingInterval);
+                            pollingInterval = null;
+                        }
+                        conversationElement.innerHTML = '';
+                        document.getElementById('alerts').innerHTML = '';
+                        document.getElementById('speech-audio').pause();
+                        document.getElementById('speech-audio').src = '';
+                        document.querySelector('.visualizer').classList.remove('active');
+                        document.querySelectorAll('.bar').forEach(bar => bar.style.height = '5px');
+                        document.querySelector('.mouth').style.height = '3px';
+                        showNotification('አቁም');
+                        window.location.href = data.redirect;
+                    } else {
+                        alert('አቁም አልተሳካም');
+                    }
+                })
+                .catch(err => {
+                    console.error('Stop error:', err);
+                    alert('አቁም ላይ ስህተት: ' + err);
+                });
+        };
+
+        // Polling function
+        function startPolling() {
+            if (pollingInterval) return;
+            pollingInterval = setInterval(() => {
+                fetch('/conversation')
+                    .then(res => res.json())
+                    .then(data => {
+                        // Clear existing messages
+                        conversationElement.innerHTML = '';
+
+                        // Add messages with appropriate styling
+                        data.history.forEach((msg, index) => {
+                            let sender = 'alemitu'; // Default to Alemitu
+                            let text = msg;
+                            if (typeof msg === 'object' && msg.text && msg.sender) {
+                                text = msg.text;
+                                sender = msg.sender.toLowerCase() === 'user' ? 'user' : 'alemitu';
+                            } else {
+                                // Fallback: Assume alternating messages (user, Alemitu, user, ...)
+                                sender = index % 2 === 0 ? 'user' : 'alemitu';
+                            }
+                            addMessage(text, sender);
+                        });
+                        // Ensure scroll after all messages are added
+                        scrollToBottom();
+                    })
+                    .catch(err => console.error('Conversation fetch error:', err));
+
+                fetch('/alerts')
+                    .then(res => res.json())
+                    .then(data => {
+                        document.getElementById('alerts').innerHTML = data.alerts.map(msg => `<p>${msg}</p>`).join('');
+                        document.getElementById('alerts').scrollTop = document.getElementById('alerts').scrollHeight;
+                    })
+                    .catch(err => console.error('Alerts fetch error:', err));
+
+                fetch('/speech_status')
+                    .then(res => res.json())
+                    .then(data => {
+                        const audioElement = document.getElementById('speech-audio');
+                        if (data.speech_active && data.audio_url && audioElement.src !== window.location.origin + '/' + data.audio_url) {
+                            audioElement.src = data.audio_url;
+                            setupAudioAnalyzer();
+                            audioElement.play().then(() => {
+                                updateVisualizer();
+                            }).catch(err => console.error('Audio play error:', err));
+                        }
+                        if (!data.speech_active && !audioElement.paused) {
+                            audioElement.pause();
+                            audioElement.src = '';
+                            document.querySelector('.visualizer').classList.remove('active');
+                            document.querySelectorAll('.bar').forEach(bar => bar.style.height = '5px');
+                            document.querySelector('.mouth').style.height = '3px';
+                        }
+                    })
+                    .catch(err => console.error('Speech status fetch error:', err));
+            }, 500);
+        }
+
+        // Start polling automatically
+        startPolling();
+    </script>
+</body>
+
+</html>

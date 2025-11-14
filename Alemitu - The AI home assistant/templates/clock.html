@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>አለሚቱ የቤት አጋዥ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='alemitu.png') }}">
+  <style>
+    :root {
+      --primary: #6c63ff;
+      --secondary: #ff6584;
+      --accent: #00d4ff;
+      --dark: #121212;
+      --light: #f0f0f0;
+      --glow: 0 0 20px rgba(108, 99, 255, 0.7);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--dark) 0%, #1a1a2e 50%, #16213e 100%);
+      color: var(--light);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Floating glow particles */
+    .floating {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.6;
+      animation: float 15s infinite linear;
+    }
+    .floating:nth-child(2) { background: var(--primary); animation-duration: 20s; top: 20%; left: 80%; }
+    .floating:nth-child(3) { background: var(--secondary); animation-duration: 25s; top: 60%; left: 10%; }
+    .floating:nth-child(4) { background: var(--primary); animation-duration: 18s; top: 80%; left: 50%; }
+
+    @keyframes float {
+      from { transform: translate(0, 0) rotate(0deg); }
+      to { transform: translate(100vw, -100vh) rotate(360deg); }
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 130px;
+      animation: fadeIn 2s ease;
+    }
+
+    .logo {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+      box-shadow: var(--glow);
+      animation: pulse 3s infinite;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-top: 5px;
+      background: linear-gradient(to right, var(--primary), var(--accent));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 10px rgba(108, 99, 255, 0.4);
+      animation: slideIn 1.5s ease;
+    }
+
+    .clock-container {
+      text-align: center;
+      margin: 0px 0;
+      animation: fadeInUp 1.5s ease;
+    }
+
+    #clock {
+      font-size: 12.5rem;
+      font-weight: bold;
+      color: var(--light);
+      text-shadow: var(--glow);
+      margin-bottom: 100px;
+    }
+
+    .start-btn {
+      padding: 15px 40px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(45deg, var(--primary), var(--accent));
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: bounceIn 2s ease;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.9);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideIn {
+      from { transform: translateY(-30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeInUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(108, 99, 255, 0.7); }
+      50% { transform: scale(1.05); box-shadow: 0 0 35px rgba(108, 99, 255, 1); }
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.1); opacity: 1; }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating particles -->
+  <div class="floating" style="top:10%; left:5%;"></div>
+  <div class="floating"></div>
+  <div class="floating"></div>
+  <div class="floating"></div>
+
+  <header>
+    <img src="{{ url_for('static', filename='alemitu.png') }}" alt="Alemitu Logo" class="logo">
+    <h1>አለሚቱ የቤት አጋዥ</h1>
+  </header>
+
+  <div class="clock-container">
+    <div id="clock"></div>
+    <button class="start-btn" id="start-btn"></i> ጀምር</button>
+  </div>
+
+  <script>
+    // Ethiopian clock updater
+    function updateClock() {
+      const now = new Date();
+      const etTime = new Date(now.getTime() + 6 * 60 * 60 * 1000);
+      const hours = etTime.getHours() % 12 || 12;
+      const minutes = String(etTime.getMinutes()).padStart(2, '0');
+      const ampm = etTime.getHours() >= 12 ? ' ' : ' ';
+      document.getElementById('clock').textContent = `${hours}:${minutes} ${ampm}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Start button
+    document.getElementById('start-btn').onclick = () => {
+      fetch('/start', { method: 'GET' })
+        .then(response => response.json())
+        .then(data => {
+          if (data.status === 'started') {
+            window.location.href = '/index';
+          } else {
+            alert('ጀምር አልተሳካም');
+          }
+        })
+        .catch(err => {
+          console.error('Start error:', err);
+          alert('ጀምር ላይ ስህተት: ' + err);
+        });
+    };
+  </script>
+</body>
+</html>
